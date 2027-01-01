@@ -1,0 +1,25 @@
+# Video & audio besar tidak masuk repo (source campaign, hasil render)
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.mp3
+*.wav
+examples/source-sintetis.mp4
+examples/banner-contoh.png
+examples/contoh-*.mp4
+
+# Secret & environment
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+*secret*
+*token*
+
+# Tooling
+node_modules/
+__pycache__/
+.venv/
+.DS_Store
