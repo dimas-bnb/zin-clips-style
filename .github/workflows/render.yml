@@ -1,0 +1,48 @@
+name: Render contoh gaya clipping
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "renderer/**"
+      - "examples/**"
+      - ".github/workflows/render.yml"
+
+jobs:
+  render-contoh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ffmpeg, font, Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core fonts-dejavu-core
+          pip install -r requirements.txt
+
+      - name: Generate source sintetis
+        run: python3 examples/make_example_source.py
+
+      - name: Render tiga gaya
+        run: |
+          python3 renderer/render_clip.py examples/job-hook-typography.json
+          python3 renderer/render_clip.py examples/job-core-edit.json
+          python3 renderer/render_clip.py examples/job-herald.json
+
+      - name: Verifikasi ffprobe 1080x1920
+        run: |
+          for f in examples/contoh-hook-typography.mp4 examples/contoh-core-edit.mp4 examples/contoh-herald.mp4; do
+            width=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$f")
+            height=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$f")
+            duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
+            echo "$f width=$width height=$height duration=$duration"
+            test "$width" = "1080"
+            test "$height" = "1920"
+          done
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: contoh-render-gaya-clipping
+          path: examples/contoh-*.mp4
+          retention-days: 14
